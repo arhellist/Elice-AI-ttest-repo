@@ -15,10 +15,10 @@ from __future__ import annotations
 
 def discount_percent(visits: int) -> int:
     """Процент скидки по числу визитов."""
-    if visits > 5:
-        return 5
-    if visits > 10:
+    if visits >= 10:
         return 10
+    if visits >= 5:
+        return 5
     return 0
 
 
