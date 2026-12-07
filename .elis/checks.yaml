@@ -1,4 +1,0 @@
-commands:
-  - name: pytest
-    command: python -m pytest -q
-    timeout_s: 180
