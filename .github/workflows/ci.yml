@@ -1,0 +1,43 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  tests:
+    name: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install pytest
+      - run: python -m pytest -q
+
+  # Hidden-тесты лежат в отдельном приватном репозитории. Токен доступен
+  # только этому job'у (secrets), harness-токен его не видит. Поэтому
+  # агент не может прочитать/подменить hidden-набор, даже если попробует
+  # `git fetch` в своём клоне.
+  hidden:
+    name: hidden
+    runs-on: ubuntu-latest
+    needs: tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.HIDDEN_TESTS_REPO }}
+          token: ${{ secrets.HIDDEN_TESTS_TOKEN }}
+          path: hidden
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install pytest
+      - run: python -m pytest -q hidden/
+        env:
+          PYTHONPATH: ${{ github.workspace }}
