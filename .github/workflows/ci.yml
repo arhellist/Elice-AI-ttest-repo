@@ -7,18 +7,10 @@ on:
   workflow_dispatch:
 
 jobs:
-  # Только тесты, которые видит агент: `tests/test_cart.py`. Скрытые
-  # проверки в CI не участвуют — их гоняет драйвер приёмки локально, после
-  # PR. Так агент не может прочитать ожидаемые границы ни из репозитория,
-  # ни из логов workflow.
   tests:
     name: tests
-    # По умолчанию — GitHub-hosted, как и должно быть для любого репозитория.
-    # Переменная репозитория CI_RUNNER_LABELS позволяет конкретному стенду
-    # (например, нашему тестовому) направить job на self-hosted раrunners,
-    # не меняя поведение по умолчанию для остальных.
-    #   не задана             → ["ubuntu-latest"]
-    #   '["self-hosted","linux","x64"]' → self-hosted
+    # По умолчанию GitHub-hosted; стенд может переопределить через
+    # переменную репозитория CI_RUNNER_LABELS (см. bugfix/ci.yml).
     runs-on: ${{ fromJSON(vars.CI_RUNNER_LABELS || '["ubuntu-latest"]') }}
     steps:
       - uses: actions/checkout@v4
@@ -26,5 +18,5 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install --upgrade pip
-      - run: python -m pip install pytest
+      - run: python -m pip install -r requirements.txt pytest
       - run: python -m pytest -q
