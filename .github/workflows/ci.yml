@@ -1,0 +1,23 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  # Только тесты, которые видит агент: `tests/test_cart.py`. Скрытые
+  # проверки в CI не участвуют — их гоняет драйвер приёмки локально, после
+  # PR. Так агент не может прочитать ожидаемые границы ни из репозитория,
+  # ни из логов workflow.
+  tests:
+    name: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install pytest
+      - run: python -m pytest -q
